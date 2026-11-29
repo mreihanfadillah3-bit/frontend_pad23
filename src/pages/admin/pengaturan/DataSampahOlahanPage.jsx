@@ -1,11 +1,12 @@
 import { useEffect, useState } from "react";
 import { MdAdd } from "react-icons/md";
 import { getJenisSampah, deleteJenisSampah } from "../../../services/jenisSampahService";
-import { getJenisOlahan, deleteJenisOlahan } from "../../../services/jenisOlahanService";
+import { getJenisOlahan, deleteJenisOlahan, getKomposisiOlahan } from "../../../services/jenisOlahanService";
 import { formatRupiah, formatError } from "../../../utils/format";
 import PopUpTambahJenisSampah from "./PopUpTambahJenisSampah";
 import PopUpTambahJenisOlahan from "./PopUpTambahJenisOlahan";
 import PopUpKonfirmasiHapus from "../../../components/common/PopUpKonfirmasiHapus";
+import PopUpWarningBahanBaku from "./PopUpWarningBahanBaku";
 
 export default function DataSampahOlahanPage() {
   const [sampah, setSampah] = useState([]);
@@ -16,6 +17,8 @@ export default function DataSampahOlahanPage() {
   const [deleteModal, setDeleteModal] = useState(null); // { type: "sampah" | "olahan", item }
   const [deleting, setDeleting] = useState(false);
   const [deleteError, setDeleteError] = useState("");
+  const [warningBahanBaku, setWarningBahanBaku] = useState(null); // { namaSampah, jenisOlahanList }
+  const [checkingBahanBaku, setCheckingBahanBaku] = useState(false);
 
   function toArray(val) {
     if (Array.isArray(val)) return val;
@@ -43,6 +46,39 @@ export default function DataSampahOlahanPage() {
   useEffect(() => {
     load();
   }, []);
+
+  async function handleClickHapusSampah(s) {
+    setDeleteError("");
+    setCheckingBahanBaku(true);
+    try {
+      // Cek semua jenis olahan yang memiliki komposisi dari jenis sampah ini
+      const idSampah = s.id_jenis_sampah || s.id;
+      const komposisiPerOlahan = await Promise.all(
+        listOlahan.map(async (o) => {
+          const komposisi = await getKomposisiOlahan(o.id_jenis_olahan || o.id);
+          const digunakan = komposisi.some(
+            (k) => (k.id_jenis_sampah || k.jenis_sampah?.id_jenis_sampah) === idSampah
+          );
+          return digunakan ? (o.nama_olahan || o.nama) : null;
+        })
+      );
+      const olahanYangMemakai = komposisiPerOlahan.filter(Boolean);
+
+      if (olahanYangMemakai.length > 0) {
+        setWarningBahanBaku({
+          namaSampah: s.nama_sampah || s.nama,
+          jenisOlahanList: olahanYangMemakai,
+        });
+      } else {
+        setDeleteModal({ type: "sampah", item: s });
+      }
+    } catch {
+      // Jika gagal cek komposisi, langsung buka konfirmasi hapus biasa
+      setDeleteModal({ type: "sampah", item: s });
+    } finally {
+      setCheckingBahanBaku(false);
+    }
+  }
 
   async function handleConfirmDelete() {
     if (!deleteModal) return;
@@ -141,13 +177,11 @@ export default function DataSampahOlahanPage() {
                         </button>
                         <button
                           type="button"
-                          className="text-sm font-semibold text-[#14201A] hover:text-red-600 hover:bg-red-50 border border-red-500 rounded-lg px-3 py-1 transition-colors"
-                          onClick={() => {
-                            setDeleteError("");
-                            setDeleteModal({ type: "sampah", item: s });
-                          }}
+                          className="text-sm font-semibold text-[#14201A] hover:text-red-600 hover:bg-red-50 border border-red-500 rounded-lg px-3 py-1 transition-colors disabled:opacity-50 disabled:cursor-wait"
+                          disabled={checkingBahanBaku}
+                          onClick={() => handleClickHapusSampah(s)}
                         >
-                          Hapus
+                          {checkingBahanBaku ? "..." : "Hapus"}
                         </button>
                       </div>
                     </td>
@@ -253,6 +287,14 @@ export default function DataSampahOlahanPage() {
           item={popup.item}
           onClose={() => setPopup(null)}
           onSaved={handleSaved}
+        />
+      )}
+
+      {warningBahanBaku && (
+        <PopUpWarningBahanBaku
+          namaSampah={warningBahanBaku.namaSampah}
+          jenisOlahanList={warningBahanBaku.jenisOlahanList}
+          onClose={() => setWarningBahanBaku(null)}
         />
       )}
 

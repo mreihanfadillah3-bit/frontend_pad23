@@ -52,14 +52,14 @@ export default function PopUpDetailHasilOlahan({ item, onClose }) {
     item?.nama_pic ??
     item?.pic ??
     item?.pengolahan_sampah?.nama_pic ??
-    "—";
+    (loading ? "Memuat..." : "—");
 
   const bahanBakuStr =
     batchDetail?.bahan_baku?.length > 0
       ? batchDetail.bahan_baku
           .map((b) => `${formatKg(b.berat_digunakan)} ${b.nama_sampah}`)
           .join(", ")
-      : item?.bahanBaku ?? "—";
+      : item?.bahanBaku ?? (loading ? "Memuat..." : "—");
 
   const tanggalSelesaiStr = formatTanggal(
     batchDetail?.tgl_selesai ?? item?.tanggal_direkap ?? item?.tanggalSelesai

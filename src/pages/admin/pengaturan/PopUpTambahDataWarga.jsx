@@ -1,6 +1,6 @@
 import { useState } from "react";
 import Modal from "../../../components/common/Modal";
-import { formatError, isValidWhatsappNumber } from "../../../utils/format";
+import { formatError, validateWhatsappNumber } from "../../../utils/format";
 
 export default function PopUpTambahDataWarga({ onClose, onSave, initialData = null }) {
   const isEdit = Boolean(initialData);
@@ -31,8 +31,9 @@ export default function PopUpTambahDataWarga({ onClose, onSave, initialData = nu
       setError("Nama dan WhatsApp wajib diisi.");
       return;
     }
-    if (!isValidWhatsappNumber(nomor_wa)) {
-      setError("Nomor WhatsApp tidak valid. Gunakan nomor aktif berawalan 08 atau +62.");
+    const waError = validateWhatsappNumber(nomor_wa);
+    if (waError) {
+      setError(waError);
       return;
     }
 

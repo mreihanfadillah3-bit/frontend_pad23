@@ -14,6 +14,7 @@ export default function PopUpEditPasswordAdmin({ admin, onClose, onSave }) {
 
   const [error, setError] = useState("");
   const [saving, setSaving] = useState(false);
+  const isSamePassword = Boolean(passwordBaru && passwordLama && passwordBaru === passwordLama);
 
   function handleClose() {
     if (!saving) onClose();
@@ -29,6 +30,11 @@ export default function PopUpEditPasswordAdmin({ admin, onClose, onSave }) {
 
     if (passwordBaru.length < 8 || !/[a-zA-Z]/.test(passwordBaru) || !/\d/.test(passwordBaru)) {
       setError("Password baru minimal 8 karakter dengan kombinasi huruf dan angka.");
+      return;
+    }
+
+    if (passwordBaru === passwordLama) {
+      setError("Password baru tidak boleh sama dengan password lama.");
       return;
     }
 
@@ -67,7 +73,10 @@ export default function PopUpEditPasswordAdmin({ admin, onClose, onSave }) {
               type={showPasswordLama ? "text" : "password"}
               className="modal-input pr-10"
               value={passwordLama}
-              onChange={(e) => setPasswordLama(e.target.value)}
+              onChange={(e) => {
+                setPasswordLama(e.target.value);
+                setError("");
+              }}
               placeholder="••••••••"
               required
               autoFocus
@@ -91,9 +100,12 @@ export default function PopUpEditPasswordAdmin({ admin, onClose, onSave }) {
           <div className="relative flex items-center">
             <input
               type={showPasswordBaru ? "text" : "password"}
-              className="modal-input pr-10"
+              className={`modal-input pr-10 ${isSamePassword ? "modal-input--warning" : ""}`}
               value={passwordBaru}
-              onChange={(e) => setPasswordBaru(e.target.value)}
+              onChange={(e) => {
+                setPasswordBaru(e.target.value);
+                setError("");
+              }}
               placeholder="••••••••"
               required
             />
@@ -107,7 +119,13 @@ export default function PopUpEditPasswordAdmin({ admin, onClose, onSave }) {
               {showPasswordBaru ? <LuEyeOff size={18} /> : <LuEye size={18} />}
             </button>
           </div>
-          <p className="modal-hint">Minimal 8 karakter, gabungkan huruf dan angka.</p>
+          {isSamePassword ? (
+            <p className="text-xs text-amber-600 mt-1.5 font-medium">
+              Password baru tidak boleh sama dengan password lama.
+            </p>
+          ) : (
+            <p className="modal-hint">Minimal 8 karakter, gabungkan huruf dan angka.</p>
+          )}
         </div>
 
         <div className="modal-field">
@@ -119,7 +137,10 @@ export default function PopUpEditPasswordAdmin({ admin, onClose, onSave }) {
               type={showKonfirmasiPassword ? "text" : "password"}
               className="modal-input pr-10"
               value={konfirmasiPassword}
-              onChange={(e) => setKonfirmasiPassword(e.target.value)}
+              onChange={(e) => {
+                setKonfirmasiPassword(e.target.value);
+                setError("");
+              }}
               placeholder="••••••••"
               required
             />

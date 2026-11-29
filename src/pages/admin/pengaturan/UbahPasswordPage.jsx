@@ -101,7 +101,11 @@ export default function UbahPasswordPage() {
           </label>
           <div className="relative flex items-center">
             <input
-              className="w-full px-4 py-2.5 bg-white border border-[#DDE2DF] rounded-xl text-sm text-[#14201A] focus:outline-none focus:border-[#1F6B3F] focus:ring-2 focus:ring-[#1F6B3F]/15 transition-all pr-10"
+              className={`w-full px-4 py-2.5 bg-white border rounded-xl text-sm text-[#14201A] focus:outline-none focus:ring-2 transition-all pr-10 ${
+                form.baru && form.lama && form.baru === form.lama
+                  ? "border-amber-400 focus:border-amber-500 focus:ring-amber-500/15"
+                  : "border-[#DDE2DF] focus:border-[#1F6B3F] focus:ring-[#1F6B3F]/15"
+              }`}
               type={showBaru ? "text" : "password"}
               name="baru"
               value={form.baru}
@@ -119,9 +123,15 @@ export default function UbahPasswordPage() {
               {showBaru ? <MdVisibilityOff size={20} /> : <MdVisibility size={20} />}
             </button>
           </div>
-          <p className="text-xs text-[#5B6B61] mt-1.5">
-            Minimal 8 karakter, gabungkan huruf dan angka.
-          </p>
+          {form.baru && form.lama && form.baru === form.lama ? (
+            <p className="text-xs text-amber-600 mt-1.5 font-medium">
+              Password baru tidak boleh sama dengan password lama.
+            </p>
+          ) : (
+            <p className="text-xs text-[#5B6B61] mt-1.5">
+              Minimal 8 karakter, gabungkan huruf dan angka.
+            </p>
+          )}
         </div>
 
         {/* Konfirmasi Password */}

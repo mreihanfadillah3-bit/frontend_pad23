@@ -28,10 +28,50 @@ export function formatKg(angka) {
 }
 
 /**
- * Validasi nomor WhatsApp: harus berawalan 08 atau +62 dengan panjang digit yang valid.
+ * Validasi nomor WhatsApp:
+ * - Awalan 08: panjang 10 hingga 13 karakter.
+ * - Awalan +628: panjang 12 hingga 15 karakter (termasuk tanda +).
+ * Mengembalikan string pesan error jika tidak valid, atau null jika valid.
  */
-export function isValidWhatsappNumber(value) {
-  if (typeof value !== "string") return false;
+export function validateWhatsappNumber(value) {
+  if (typeof value !== "string") {
+    return "Nomor WhatsApp harus berawalan 08 atau +628.";
+  }
+
   const cleaned = value.trim().replace(/[\s-]/g, "");
-  return /^(08\d{7,13}|\+62\d{8,13})$/.test(cleaned);
+  if (!cleaned) {
+    return "Nomor WhatsApp wajib diisi.";
+  }
+
+  if (cleaned.startsWith("+628")) {
+    if (!/^\+\d+$/.test(cleaned)) {
+      return "Nomor WhatsApp hanya boleh berisi angka setelah tanda +.";
+    }
+    if (cleaned.length < 12) {
+      return "Nomor WhatsApp berawalan +628 minimal 12 karakter (termasuk tanda +).";
+    }
+    if (cleaned.length > 15) {
+      return "Nomor WhatsApp berawalan +628 maksimal 15 karakter (termasuk tanda +).";
+    }
+    return null;
+  }
+
+  if (cleaned.startsWith("08")) {
+    if (!/^\d+$/.test(cleaned)) {
+      return "Nomor WhatsApp hanya boleh berisi angka.";
+    }
+    if (cleaned.length < 10) {
+      return "Nomor WhatsApp berawalan 08 minimal 10 angka.";
+    }
+    if (cleaned.length > 13) {
+      return "Nomor WhatsApp berawalan 08 maksimal 13 angka.";
+    }
+    return null;
+  }
+
+  return "Nomor WhatsApp harus berawalan 08 atau +628.";
+}
+
+export function isValidWhatsappNumber(value) {
+  return validateWhatsappNumber(value) === null;
 }

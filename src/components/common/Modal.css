@@ -107,6 +107,15 @@
   box-shadow: 0 0 0 2px rgba(31, 107, 63, 0.12);
 }
 
+.modal-input--warning {
+  border-color: #fbbf24;
+}
+
+.modal-input--warning:focus {
+  border-color: #f59e0b;
+  box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.15);
+}
+
 .modal-input::placeholder {
   color: #9ca3af;
 }

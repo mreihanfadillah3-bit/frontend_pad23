@@ -523,7 +523,7 @@ export default function LandingPage() {
       </header>
 
       {/* ─── SECTION 2: HERO SECTION (BG: SOFT GREEN #F4FAF6) ── */}
-      <section id="beranda" className="w-full bg-[#F4FAF6] border-b border-[#E3EDE7] py-12 lg:py-16">
+      <section id="beranda" className="scroll-mt-[73px] w-full bg-[#F4FAF6] border-b border-[#E3EDE7] py-12 lg:py-16">
         <div className="max-w-6xl mx-auto px-6 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
           {/* Left Text Column */}
           <div className="lg:col-span-8 space-y-4">
@@ -621,7 +621,7 @@ export default function LandingPage() {
       </section>
 
       {/* ─── SECTION 3: RINGKASAN PERIODE & GRAFIK (BG: WHITE) ─ */}
-      <section id="perkembangan" className="w-full bg-white border-b border-[#E3EDE7] py-14">
+      <section id="perkembangan" className="scroll-mt-[73px] w-full bg-white border-b border-[#E3EDE7] py-14">
         <div className="max-w-6xl mx-auto px-6 space-y-6">
           {/* Header & Subtitle */}
           <div>
@@ -1196,7 +1196,7 @@ export default function LandingPage() {
       </section>
 
       {/* ─── SECTION 4: BAGAIMANA SAMPAH DIPROSES? (BG: SOFT GREEN #F4FAF6) ── */}
-      <section id="transparansi" className="w-full bg-[#F4FAF6] border-b border-[#E3EDE7] py-16">
+      <section id="transparansi" className="scroll-mt-[73px] w-full bg-[#F4FAF6] border-b border-[#E3EDE7] py-16">
         <div className="max-w-6xl mx-auto px-6 space-y-6">
           <div>
             <h2 className="text-2xl font-extrabold text-[#14201A] tracking-tight">

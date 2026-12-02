@@ -14,10 +14,15 @@ export default function LoginPage() {
 
   async function handleSubmit(e) {
     e.preventDefault();
+    const cleanUsername = username.trim();
+    if (!cleanUsername || !password) {
+      setError("Username dan password wajib diisi.");
+      return;
+    }
     setError("");
     setSubmitting(true);
     try {
-      await login(username, password);
+      await login(cleanUsername, password);
       navigate("/dashboard");
     } catch (err) {
       setError(err.message || "Username atau password salah.");
@@ -45,7 +50,7 @@ export default function LoginPage() {
         </div>
 
         {/* Form */}
-        <form onSubmit={handleSubmit} className="flex flex-col gap-5">
+        <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-5">
           {/* Username */}
           <div>
             <label className="block text-xs font-semibold text-[#3F4B44] mb-2">
@@ -54,11 +59,13 @@ export default function LoginPage() {
             <input
               type="text"
               value={username}
-              onChange={(e) => setUsername(e.target.value)}
+              onChange={(e) => {
+                setUsername(e.target.value);
+                setError("");
+              }}
               placeholder="Masukkan username"
               className="w-full px-4 py-2.5 bg-white border border-[#DDE2DF] rounded-xl text-sm text-[#14201A] placeholder:text-[#9CA3AF] focus:outline-none focus:border-[#1F6B3F] focus:ring-2 focus:ring-[#1F6B3F]/15 transition-all"
               autoComplete="username"
-              required
             />
           </div>
 
@@ -71,11 +78,13 @@ export default function LoginPage() {
               <input
                 type={showPassword ? "text" : "password"}
                 value={password}
-                onChange={(e) => setPassword(e.target.value)}
+                onChange={(e) => {
+                  setPassword(e.target.value);
+                  setError("");
+                }}
                 placeholder="Masukkan password"
                 className="w-full px-4 py-2.5 pr-11 bg-white border border-[#DDE2DF] rounded-xl text-sm text-[#14201A] placeholder:text-[#9CA3AF] focus:outline-none focus:border-[#1F6B3F] focus:ring-2 focus:ring-[#1F6B3F]/15 transition-all"
                 autoComplete="current-password"
-                required
               />
               <button
                 type="button"

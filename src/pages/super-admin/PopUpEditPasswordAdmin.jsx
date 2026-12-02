@@ -63,7 +63,7 @@ export default function PopUpEditPasswordAdmin({ admin, onClose, onSave }) {
       subtitle={`Perbarui password akun ${admin?.username ?? ""} untuk menjaga keamanan akses.`}
       onClose={handleClose}
     >
-      <form onSubmit={handleSubmit}>
+      <form onSubmit={handleSubmit} noValidate>
         <div className="modal-field">
           <label className="modal-field-label">
             Password Lama <span className="required-hint">(wajib)</span>
@@ -78,7 +78,6 @@ export default function PopUpEditPasswordAdmin({ admin, onClose, onSave }) {
                 setError("");
               }}
               placeholder="••••••••"
-              required
               autoFocus
             />
             <button
@@ -107,7 +106,6 @@ export default function PopUpEditPasswordAdmin({ admin, onClose, onSave }) {
                 setError("");
               }}
               placeholder="••••••••"
-              required
             />
             <button
               type="button"
@@ -142,7 +140,6 @@ export default function PopUpEditPasswordAdmin({ admin, onClose, onSave }) {
                 setError("");
               }}
               placeholder="••••••••"
-              required
             />
             <button
               type="button"

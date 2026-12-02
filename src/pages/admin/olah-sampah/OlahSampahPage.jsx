@@ -356,7 +356,7 @@ export default function OlahSampahPage() {
               Form Tambah Olah
             </h2>
 
-            <form onSubmit={handleMulaiPengolahan} className="flex flex-col gap-4">
+            <form onSubmit={handleMulaiPengolahan} noValidate className="flex flex-col gap-4">
               {/* Dropdowns row */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>

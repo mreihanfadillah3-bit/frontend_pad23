@@ -66,7 +66,7 @@ export default function UbahPasswordPage() {
         </p>
       </div>
 
-      <form onSubmit={handleSubmit} className="flex flex-col">
+      <form onSubmit={handleSubmit} noValidate className="flex flex-col">
         {/* Password Lama */}
         <div className="mb-5">
           <label className="block text-sm font-semibold text-[#3F4B44] mb-2">
@@ -81,7 +81,6 @@ export default function UbahPasswordPage() {
               onChange={handleChange}
               placeholder="Masukkan password lama"
               autoComplete="current-password"
-              required
             />
             <button
               type="button"
@@ -112,7 +111,6 @@ export default function UbahPasswordPage() {
               onChange={handleChange}
               placeholder="Masukkan password baru"
               autoComplete="new-password"
-              required
             />
             <button
               type="button"
@@ -148,7 +146,6 @@ export default function UbahPasswordPage() {
               onChange={handleChange}
               placeholder="Ulangi password baru"
               autoComplete="new-password"
-              required
             />
             <button
               type="button"

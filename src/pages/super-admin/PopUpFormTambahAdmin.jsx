@@ -60,7 +60,7 @@ export default function PopUpFormTambahAdmin({ onClose, onSave }) {
       subtitle="Tambahkan akun admin untuk mengelola operasional SumberArum. Semua isian wajib diisi."
       onClose={handleClose}
     >
-      <form onSubmit={handleSubmit}>
+      <form onSubmit={handleSubmit} noValidate>
         <div className="modal-field">
           <label className="modal-field-label">
             Nama <span className="required-hint">(wajib)</span>
@@ -71,7 +71,6 @@ export default function PopUpFormTambahAdmin({ onClose, onSave }) {
             value={nama}
             onChange={(e) => setNama(e.target.value)}
             placeholder="Sari Wulandari"
-            required
             autoFocus
           />
         </div>
@@ -86,7 +85,6 @@ export default function PopUpFormTambahAdmin({ onClose, onSave }) {
             value={username}
             onChange={(e) => setUsername(e.target.value)}
             placeholder="sari.admin04"
-            required
             autoComplete="username"
           />
         </div>
@@ -102,7 +100,6 @@ export default function PopUpFormTambahAdmin({ onClose, onSave }) {
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder="••••••••"
-              required
               autoComplete="new-password"
             />
             <button
@@ -128,7 +125,6 @@ export default function PopUpFormTambahAdmin({ onClose, onSave }) {
               value={konfirmasiPassword}
               onChange={(e) => setKonfirmasiPassword(e.target.value)}
               placeholder="••••••••"
-              required
               autoComplete="new-password"
             />
             <button

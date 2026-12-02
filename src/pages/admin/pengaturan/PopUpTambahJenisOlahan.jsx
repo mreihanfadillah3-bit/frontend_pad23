@@ -187,7 +187,7 @@ export default function PopUpTambahJenisOlahan({ item, onClose, onSaved }) {
       subtitle="Tentukan tarif dan pilih bahan baku yang digunakan untuk jenis olahan baru."
       onClose={onClose}
     >
-      <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+      <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-4">
         {/* Nama Olahan */}
         <div>
           <label className="block text-xs font-semibold text-[#3F4B44] mb-1.5">
@@ -199,7 +199,6 @@ export default function PopUpTambahJenisOlahan({ item, onClose, onSaved }) {
             value={nama}
             onChange={(e) => setNama(e.target.value)}
             placeholder="Contoh: Bijih Plastik"
-            required
           />
         </div>
 
@@ -224,7 +223,6 @@ export default function PopUpTambahJenisOlahan({ item, onClose, onSaved }) {
                 setError("");
               }}
               placeholder="0"
-              required
             />
             <span className="modal-tarif-suffix">/ {satuan || "kg"}</span>
           </div>

@@ -53,7 +53,7 @@ export default function PopUpTambahDataWarga({ onClose, onSave, initialData = nu
       subtitle="Tambahkan data warga untuk pencatatan setoran sampah. Semua isian wajib diisi."
       onClose={handleClose}
     >
-      <form onSubmit={handleSubmit}>
+      <form onSubmit={handleSubmit} noValidate>
         <div className="modal-field">
           <label className="modal-field-label">
             Nama <span className="required-hint">(wajib)</span>
@@ -64,7 +64,6 @@ export default function PopUpTambahDataWarga({ onClose, onSave, initialData = nu
             value={form.nama}
             onChange={handleChange}
             placeholder="Sari Wulandari"
-            required
             autoFocus
           />
         </div>
@@ -79,7 +78,6 @@ export default function PopUpTambahDataWarga({ onClose, onSave, initialData = nu
             value={form.nomor_wa}
             onChange={handleChange}
             placeholder="0812 3456 7806"
-            required
             inputMode="tel"
           />
           <p className="modal-hint">Nomor aktif untuk informasi setoran warga.</p>

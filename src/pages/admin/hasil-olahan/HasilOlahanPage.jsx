@@ -391,7 +391,7 @@ export default function HasilOlahanPage() {
                 </span>
               </div>
 
-              <form className="flex flex-col gap-4">
+              <form onSubmit={(e) => e.preventDefault()} noValidate className="flex flex-col gap-4">
                 {/* Berat Hasil */}
                 <div>
                   <label className="block text-xs font-semibold text-[#3F4B44] mb-1.5">

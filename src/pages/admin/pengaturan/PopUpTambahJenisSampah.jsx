@@ -24,7 +24,12 @@ export default function PopUpTambahJenisSampah({ item, onClose, onSaved }) {
     e.preventDefault();
     setError("");
 
-    if (Number(tarif) <= 0) {
+    if (!nama.trim()) {
+      setError("Nama jenis sampah wajib diisi.");
+      return;
+    }
+
+    if (!tarif || Number(tarif) <= 0) {
       setError("Nominal tarif harus lebih besar dari 0.");
       return;
     }
@@ -57,7 +62,7 @@ export default function PopUpTambahJenisSampah({ item, onClose, onSaved }) {
       subtitle="Atur nama, satuan, dan tarif beli untuk setoran warga. Semua isian wajib diisi."
       onClose={onClose}
     >
-      <form onSubmit={handleSubmit}>
+      <form onSubmit={handleSubmit} noValidate>
         {/* Nama */}
         <div className="modal-field">
           <label className="modal-field-label">
@@ -68,7 +73,6 @@ export default function PopUpTambahJenisSampah({ item, onClose, onSaved }) {
             value={nama}
             onChange={(e) => setNama(e.target.value)}
             placeholder="Masukkan nama jenis sampah"
-            required
           />
         </div>
 
@@ -109,7 +113,6 @@ export default function PopUpTambahJenisSampah({ item, onClose, onSaved }) {
                 setError("");
               }}
               placeholder="0"
-              required
             />
           </div>
           {isTarifTooLong ? (

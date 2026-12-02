@@ -595,7 +595,7 @@ export default function PilahSampahPage() {
 
                   {/* ── State: Menunggu Pilah → form tambah baris ── */}
                   {isBelumDipilah && (
-                    <form onSubmit={handleTambahBaris} className="flex flex-col gap-4 mb-6">
+                    <form onSubmit={handleTambahBaris} noValidate className="flex flex-col gap-4 mb-6">
                       <div className="grid grid-cols-1 sm:grid-cols-12 gap-3 items-end">
                         <div className="sm:col-span-5">
                           <label className="block text-xs font-semibold text-[#3F4B44] mb-1.5">

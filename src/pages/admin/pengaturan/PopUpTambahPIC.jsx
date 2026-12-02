@@ -53,7 +53,7 @@ export default function PopupTambahPic({ onClose, onSave, initialData = null }) 
       subtitle="Tambahkan penanggung jawab kegiatan pengolahan. Semua isian wajib diisi."
       onClose={handleClose}
     >
-      <form onSubmit={handleSubmit}>
+      <form onSubmit={handleSubmit} noValidate>
         <div className="modal-field">
           <label className="modal-field-label">
             Nama <span className="required-hint">(wajib)</span>
@@ -64,7 +64,6 @@ export default function PopupTambahPic({ onClose, onSave, initialData = null }) 
             value={form.nama}
             onChange={handleChange}
             placeholder="Agus Prasetyo"
-            required
             autoFocus
           />
         </div>
@@ -79,7 +78,6 @@ export default function PopupTambahPic({ onClose, onSave, initialData = null }) 
             value={form.nomor_wa}
             onChange={handleChange}
             placeholder="0821 2345 6789"
-            required
             inputMode="tel"
           />
           <p className="modal-hint">Gunakan nomor aktif berawalan 08 atau +62.</p>

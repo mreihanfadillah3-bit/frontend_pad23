@@ -121,7 +121,7 @@ export default function TambahSampahPage() {
             </p>
           </div>
 
-          <form onSubmit={handleSubmit}>
+          <form onSubmit={handleSubmit} noValidate>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               {/* Nama Warga */}
               <div>
@@ -134,7 +134,6 @@ export default function TambahSampahPage() {
                   onChange={handleChange}
                   placeholder="Masukkan nama lengkap warga"
                   className="w-full px-4 py-2.5 bg-white border border-[#DDE2DF] rounded-xl text-sm text-[#14201A] focus:outline-none focus:border-[#1F6B3F] focus:ring-2 focus:ring-[#1F6B3F]/15 transition-all"
-                  required
                 />
               </div>
 
@@ -150,7 +149,6 @@ export default function TambahSampahPage() {
                   placeholder="Contoh: 081234567890"
                   inputMode="tel"
                   className="w-full px-4 py-2.5 bg-white border border-[#DDE2DF] rounded-xl text-sm text-[#14201A] focus:outline-none focus:border-[#1F6B3F] focus:ring-2 focus:ring-[#1F6B3F]/15 transition-all"
-                  required
                 />
                 <p className="text-xs text-[#5B6B61] mt-1.5">
                   Nomor aktif berawalan 08 atau +62.

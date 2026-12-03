@@ -18,6 +18,56 @@ const DEFAULT_EMPTY_DASHBOARD = {
   chart_data: [],
 };
 
+const extractRingkasanWeight = (val, fallback = 0) =>
+  typeof val === "object" && val !== null ? Number(val.berat ?? fallback) : Number(val ?? fallback);
+
+const round2 = (num) => Math.round((Number(num) || 0) * 100) / 100;
+
+/**
+ * Akumulasikan total ringkasan periode (Januari - Desember) dari daftar response bulanan.
+ */
+export function sumRingkasanTahunan(monthlyResponses = []) {
+  const totals = monthlyResponses.reduce(
+    (acc, res) => {
+      if (!res) return acc;
+      const r = res.ringkasan_periode || {};
+      const hasilOlahanVal =
+        typeof r.hasil_olahan === "object" && r.hasil_olahan !== null
+          ? Number(r.hasil_olahan.berat ?? 0)
+          : typeof r.hasil_olahan === "number"
+          ? r.hasil_olahan
+          : (res.ringkasan_hasil_olahan ?? []).reduce(
+              (t, h) => t + (Number(h.berat_hasil_olahan) || 0),
+              0
+            );
+
+      acc.sampah_terkumpul += extractRingkasanWeight(
+        r.sampah_terkumpul,
+        res.ringkasan_sampah_terkumpul?.berat ?? 0
+      );
+      acc.sampah_terolah += extractRingkasanWeight(r.sampah_terolah, 0);
+      acc.hasil_olahan += hasilOlahanVal;
+      acc.nilai_sampah += Number(
+        r.nilai_sampah ?? res.ringkasan_sampah_terkumpul?.nilai ?? 0
+      );
+      return acc;
+    },
+    {
+      sampah_terkumpul: 0,
+      sampah_terolah: 0,
+      hasil_olahan: 0,
+      nilai_sampah: 0,
+    }
+  );
+
+  return {
+    sampah_terkumpul: round2(totals.sampah_terkumpul),
+    sampah_terolah: round2(totals.sampah_terolah),
+    hasil_olahan: round2(totals.hasil_olahan),
+    nilai_sampah: Math.round(totals.nilai_sampah),
+  };
+}
+
 export async function getDashboard(params = {}) {
   const query = new URLSearchParams(params).toString();
   const qStr = query ? `?${query}` : "";

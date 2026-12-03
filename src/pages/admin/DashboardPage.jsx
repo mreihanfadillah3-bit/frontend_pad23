@@ -25,7 +25,7 @@ import {
   CartesianGrid,
   ResponsiveContainer,
 } from "recharts";
-import { getDashboard } from "../../services/dashboardService";
+import { getDashboard, sumRingkasanTahunan } from "../../services/dashboardService";
 import { getStatusOperasional, parseStatusOperasional } from "../../services/statusOperasionalService";
 
 /* ─── helpers ──────────────────────────────────────────── */
@@ -232,18 +232,35 @@ export default function DashboardPage() {
 
     async function fetchData() {
       try {
-        const [dashData, opRes] = await Promise.all([
+        const yearlyPromise =
+          chartView === "tahun"
+            ? Promise.all(
+                Array.from({ length: 12 }, (_, idx) =>
+                  getDashboard({
+                    bulan: idx + 1,
+                    tahun: year,
+                    mode_grafik: "bulan",
+                  }).catch(() => null)
+                )
+              ).then(sumRingkasanTahunan)
+            : Promise.resolve(null);
+
+        const [dashData, opRes, yearlySummary] = await Promise.all([
           getDashboard({
             bulan: month + 1,
             tahun: year,
             mode_grafik: chartView,
           }),
           getStatusOperasional().catch(() => null),
+          yearlyPromise,
         ]);
 
         if (!isMounted) return;
 
-        let finalData = { ...dashData };
+        let finalData = {
+          ...dashData,
+          ...(yearlySummary ? { yearly_summary: yearlySummary } : {}),
+        };
 
         const parsed = parseStatusOperasional(opRes);
         if (parsed) {
@@ -330,21 +347,31 @@ export default function DashboardPage() {
   const aksi = data.action_required ?? [];
 
   const ringkasan = data.ringkasan_periode ?? {};
+  const yearlySummary = data.yearly_summary;
   const sampahTerkumpul =
-    typeof ringkasan.sampah_terkumpul === "object"
+    chartView === "tahun" && yearlySummary
+      ? yearlySummary.sampah_terkumpul
+      : typeof ringkasan.sampah_terkumpul === "object"
       ? Number(ringkasan.sampah_terkumpul?.berat ?? 0)
       : Number(ringkasan.sampah_terkumpul ?? data.ringkasan_sampah_terkumpul?.berat ?? 0);
   const sampahTerolah =
-    typeof ringkasan.sampah_terolah === "object"
+    chartView === "tahun" && yearlySummary
+      ? yearlySummary.sampah_terolah
+      : typeof ringkasan.sampah_terolah === "object"
       ? Number(ringkasan.sampah_terolah?.berat ?? 0)
       : Number(ringkasan.sampah_terolah ?? 0);
   const hasilOlahan =
-    typeof ringkasan.hasil_olahan === "object"
+    chartView === "tahun" && yearlySummary
+      ? yearlySummary.hasil_olahan
+      : typeof ringkasan.hasil_olahan === "object"
       ? Number(ringkasan.hasil_olahan?.berat ?? 0)
       : typeof ringkasan.hasil_olahan === "number"
       ? ringkasan.hasil_olahan
       : (data.ringkasan_hasil_olahan ?? []).reduce((t, h) => t + (h.berat_hasil_olahan ?? 0), 0);
-  const nilaiSampah = Number(ringkasan.nilai_sampah ?? data.ringkasan_sampah_terkumpul?.nilai ?? 0);
+  const nilaiSampah =
+    chartView === "tahun" && yearlySummary
+      ? yearlySummary.nilai_sampah
+      : Number(ringkasan.nilai_sampah ?? data.ringkasan_sampah_terkumpul?.nilai ?? 0);
 
   const chartData       = data.chart_data             ?? [];
   const hasMonthData = (monthIdx) =>

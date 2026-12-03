@@ -5,6 +5,7 @@ import {
   parseStatusOperasional,
 } from "../../services/statusOperasionalService";
 import { getPublicDashboard } from "../../services/publicService";
+import { sumRingkasanTahunan } from "../../services/dashboardService";
 import {
   LuTrash2,
   LuRecycle,
@@ -133,13 +134,30 @@ export default function LandingPage() {
 
     async function fetchDashboard() {
       try {
-        const res = await getPublicDashboard({
+        const mainPromise = getPublicDashboard({
           bulan: selectedMonth + 1,
           tahun: selectedYear,
-          mode_grafik: filterMode, // Selalu ambil 12 bulan (Januari - Desember) pada tahun yang dipilih
+          mode_grafik: filterMode,
         });
+
+        const yearlyPromise =
+          filterMode === "tahun"
+            ? Promise.all(
+                Array.from({ length: 12 }, (_, idx) =>
+                  getPublicDashboard({
+                    bulan: idx + 1,
+                    tahun: selectedYear,
+                    mode_grafik: "bulan",
+                  }).catch(() => null)
+                )
+              ).then(sumRingkasanTahunan)
+            : Promise.resolve(null);
+
+        const [res, yearlySummary] = await Promise.all([mainPromise, yearlyPromise]);
         if (isMounted && res) {
-          setDashboardData(res);
+          setDashboardData(
+            yearlySummary ? { ...res, yearly_summary: yearlySummary } : res
+          );
         }
       } catch (err) {
         console.warn("Gagal memuat data public dashboard:", err);
@@ -293,37 +311,28 @@ export default function LandingPage() {
 
   // Selected period data
   const ringkasan = dashboardData?.ringkasan_periode || {};
+  const yearlySummary = dashboardData?.yearly_summary;
 
-  // Jika mode tahun, ambil data akumulasi dari Januari sampai Desember tahun tersebut
-  const totalTerkumpulTahun = chartData.reduce(
-    (sum, d) => sum + (Number(d.terkumpul) || 0),
-    0
-  );
-  const totalTerolahTahun = chartData.reduce(
-    (sum, d) => sum + (Number(d.terolah) || 0),
-    0
-  );
-  const totalHasilOlahanTahun = chartData.reduce(
-    (sum, d) => sum + (Number(d.hasilOlahan) || 0),
-    0
-  );
-
+  // Jika mode tahun, gunakan akumulasi data Januari - Desember pada tahun yang dipilih
   const statTerkumpul =
-    filterMode === "tahun"
-      ? totalTerkumpulTahun
+    filterMode === "tahun" && yearlySummary
+      ? yearlySummary.sampah_terkumpul
       : Number(ringkasan.sampah_terkumpul?.berat ?? 0);
 
   const statTerolah =
-    filterMode === "tahun"
-      ? totalTerolahTahun
+    filterMode === "tahun" && yearlySummary
+      ? yearlySummary.sampah_terolah
       : Number(ringkasan.sampah_terolah?.berat ?? 0);
 
   const statHasilOlahan =
-    filterMode === "tahun"
-      ? totalHasilOlahanTahun
+    filterMode === "tahun" && yearlySummary
+      ? yearlySummary.hasil_olahan
       : Number(ringkasan.hasil_olahan?.berat ?? 0);
 
-  const statNilaiSampah = Number(ringkasan.nilai_sampah ?? 0);
+  const statNilaiSampah =
+    filterMode === "tahun" && yearlySummary
+      ? yearlySummary.nilai_sampah
+      : Number(ringkasan.nilai_sampah ?? 0);
 
   const rawMax = chartData.length
     ? Math.max(

@@ -949,77 +949,56 @@ export default function LandingPage() {
 
           {/* ── 4 STAT CARDS ── */}
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 z-10 relative">
-            {/* Card 1: Sampah Terkumpul */}
-            <div className="bg-white rounded-2xl border border-[#DDE2DF] p-5 shadow-xs flex flex-col justify-between">
-              <div className="flex items-start justify-between">
-                <span className="text-xs font-medium text-[#5B6B61]">Sampah Terkumpul</span>
-                <div className="w-8 h-8 rounded-lg bg-[#E3F1E8] flex items-center justify-center text-[#1F6B3F]">
-                  <LuTrash2 size={16} />
+            {[
+              {
+                label: "Sampah Terkumpul",
+                Icon: LuTrash2,
+                value: `${statTerkumpul.toLocaleString("id-ID")} kg`,
+                desc: "Berat sampah yang terkumpul",
+              },
+              {
+                label: "Sampah Terolah",
+                Icon: LuRecycle,
+                value: `${statTerolah.toLocaleString("id-ID")} kg`,
+                desc: "Berat sampah yang telah diolah",
+              },
+              {
+                label: "Hasil Olahan",
+                Icon: LuPackage,
+                value: `${statHasilOlahan.toLocaleString("id-ID")} kg`,
+                desc: "Hasil olahan yang dihasilkan",
+              },
+              {
+                label: "Nilai Sampah",
+                Icon: LuWallet,
+                value: `Rp ${statNilaiSampah.toLocaleString("id-ID")}`,
+                desc: "Nilai sampah yang telah tercatat",
+              },
+            ].map(({ label, Icon, value, desc }) => (
+              <div
+                key={label}
+                className="bg-white rounded-2xl border border-[#DDE2DF] p-5 shadow-xs flex flex-col justify-between"
+              >
+                <div className="flex items-start justify-between">
+                  <span className="text-xs font-medium text-[#5B6B61]">{label}</span>
+                  <div className="w-8 h-8 rounded-lg bg-[#E3F1E8] flex items-center justify-center text-[#1F6B3F]">
+                    <Icon size={16} />
+                  </div>
+                </div>
+                <div className="mt-4">
+                  <div
+                    className={`text-2xl font-extrabold ${
+                      loadingDashboard ? "text-[#8E9B93] animate-pulse" : "text-[#14201A]"
+                    }`}
+                  >
+                    {loadingDashboard ? "Memuat..." : value}
+                  </div>
+                  <div className="text-[11px] text-[#8E9B93] mt-1 leading-tight">
+                    Akumulasi {periodButtonLabel}<br />{desc}
+                  </div>
                 </div>
               </div>
-              <div className="mt-4">
-                <div className="text-2xl font-extrabold text-[#14201A]">
-                  {statTerkumpul.toLocaleString("id-ID")} kg
-                </div>
-                <div className="text-[11px] text-[#8E9B93] mt-1 leading-tight">
-                  Akumulasi {periodButtonLabel}<br />Berat sampah yang terkumpul
-                </div>
-              </div>
-            </div>
-
-            {/* Card 2: Sampah Terolah */}
-            <div className="bg-white rounded-2xl border border-[#DDE2DF] p-5 shadow-xs flex flex-col justify-between">
-              <div className="flex items-start justify-between">
-                <span className="text-xs font-medium text-[#5B6B61]">Sampah Terolah</span>
-                <div className="w-8 h-8 rounded-lg bg-[#E3F1E8] flex items-center justify-center text-[#1F6B3F]">
-                  <LuRecycle size={16} />
-                </div>
-              </div>
-              <div className="mt-4">
-                <div className="text-2xl font-extrabold text-[#14201A]">
-                  {statTerolah.toLocaleString("id-ID")} kg
-                </div>
-                <div className="text-[11px] text-[#8E9B93] mt-1 leading-tight">
-                  Akumulasi {periodButtonLabel}<br />Berat sampah yang telah diolah
-                </div>
-              </div>
-            </div>
-
-            {/* Card 3: Hasil Olahan */}
-            <div className="bg-white rounded-2xl border border-[#DDE2DF] p-5 shadow-xs flex flex-col justify-between">
-              <div className="flex items-start justify-between">
-                <span className="text-xs font-medium text-[#5B6B61]">Hasil Olahan</span>
-                <div className="w-8 h-8 rounded-lg bg-[#E3F1E8] flex items-center justify-center text-[#1F6B3F]">
-                  <LuPackage size={16} />
-                </div>
-              </div>
-              <div className="mt-4">
-                <div className="text-2xl font-extrabold text-[#14201A]">
-                  {statHasilOlahan.toLocaleString("id-ID")} kg
-                </div>
-                <div className="text-[11px] text-[#8E9B93] mt-1 leading-tight">
-                  Akumulasi {periodButtonLabel}<br />Hasil olahan yang dihasilkan
-                </div>
-              </div>
-            </div>
-
-            {/* Card 4: Nilai Sampah */}
-            <div className="bg-white rounded-2xl border border-[#DDE2DF] p-5 shadow-xs flex flex-col justify-between">
-              <div className="flex items-start justify-between">
-                <span className="text-xs font-medium text-[#5B6B61]">Nilai Sampah</span>
-                <div className="w-8 h-8 rounded-lg bg-[#E3F1E8] flex items-center justify-center text-[#1F6B3F]">
-                  <LuWallet size={16} />
-                </div>
-              </div>
-              <div className="mt-4">
-                <div className="text-2xl font-extrabold text-[#14201A]">
-                  Rp {statNilaiSampah.toLocaleString("id-ID")}
-                </div>
-                <div className="text-[11px] text-[#8E9B93] mt-1 leading-tight">
-                  Akumulasi {periodButtonLabel}<br />Nilai sampah yang telah tercatat
-                </div>
-              </div>
-            </div>
+            ))}
           </div>
 
           {/* ── GRAFIK PERKEMBANGAN & POP UP DETAIL DI DEPAN GRAFIK ── */}

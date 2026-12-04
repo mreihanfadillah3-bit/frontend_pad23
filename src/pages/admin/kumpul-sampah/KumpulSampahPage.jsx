@@ -57,6 +57,7 @@ export default function KumpulSampahPage() {
   const [payError, setPayError] = useState("");
   const [notaToDelete, setNotaToDelete] = useState(null);
   const [stats, setStats] = useState({ totalKg: 0, totalNilai: 0 });
+  const [loadingStats, setLoadingStats] = useState(true);
   const rawListRef = useRef([]);
 
   // Filter periode untuk 2 stat card
@@ -70,103 +71,108 @@ export default function KumpulSampahPage() {
   const activeTab = TABS.find((t) => t.key === tab) || TABS[0];
 
   const loadStats = useCallback(async () => {
-    if (periodMode === "semua") {
-      try {
-        const firstRes = await getPengumpulan({ status: "Lunas", limit: 10, page: 1 });
-        const totalPages =
-          Number(firstRes.meta?.total_page ?? firstRes.meta?.last_page ?? 1) || 1;
-        let allLunas = [...(firstRes.data || [])];
+    setLoadingStats(true);
+    try {
+      if (periodMode === "semua") {
+        try {
+          const firstRes = await getPengumpulan({ status: "Lunas", limit: 10, page: 1 });
+          const totalPages =
+            Number(firstRes.meta?.total_page ?? firstRes.meta?.last_page ?? 1) || 1;
+          let allLunas = [...(firstRes.data || [])];
 
-        if (totalPages > 1) {
-          const restPages = await Promise.all(
-            Array.from({ length: totalPages - 1 }, (_, idx) =>
-              getPengumpulan({ status: "Lunas", limit: 10, page: idx + 2 }).catch(() => ({
-                data: [],
-              }))
-            )
-          );
-          for (const res of restPages) {
-            allLunas = allLunas.concat(res.data || []);
+          if (totalPages > 1) {
+            const restPages = await Promise.all(
+              Array.from({ length: totalPages - 1 }, (_, idx) =>
+                getPengumpulan({ status: "Lunas", limit: 10, page: idx + 2 }).catch(() => ({
+                  data: [],
+                }))
+              )
+            );
+            for (const res of restPages) {
+              allLunas = allLunas.concat(res.data || []);
+            }
           }
-        }
 
-        const totalKg = allLunas.reduce(
-          (sum, item) => sum + (Number(item.total_berat) || 0),
-          0
+          const totalKg = allLunas.reduce(
+            (sum, item) => sum + (Number(item.total_berat) || 0),
+            0
+          );
+          const totalNilai = allLunas.reduce(
+            (sum, item) => sum + (Number(item.total_biaya) || 0),
+            0
+          );
+
+          setStats({
+            totalKg: Math.round(totalKg * 100) / 100,
+            totalNilai,
+          });
+        } catch (err) {
+          console.warn("Gagal memuat ringkasan all-time:", err);
+        }
+        return;
+      }
+
+      if (periodMode === "tahun") {
+        const monthlyResults = await Promise.all(
+          Array.from({ length: 12 }, (_, idx) =>
+            getDashboard({
+              bulan: idx + 1,
+              tahun: filterYear,
+              mode_grafik: "bulan",
+            }).catch(() => null)
+          )
         );
-        const totalNilai = allLunas.reduce(
-          (sum, item) => sum + (Number(item.total_biaya) || 0),
-          0
-        );
+
+        let totalKg = 0;
+        let totalNilai = 0;
+        for (const res of monthlyResults) {
+          if (!res) continue;
+          const kg =
+            res?.ringkasan_sampah_terkumpul?.berat ??
+            (typeof res?.ringkasan_periode?.sampah_terkumpul === "object"
+              ? res.ringkasan_periode.sampah_terkumpul?.berat
+              : res?.ringkasan_periode?.sampah_terkumpul) ??
+            0;
+          const nilai =
+            res?.ringkasan_sampah_terkumpul?.nilai ??
+            res?.ringkasan_periode?.nilai_sampah ??
+            0;
+          totalKg += Number(kg) || 0;
+          totalNilai += Number(nilai) || 0;
+        }
 
         setStats({
           totalKg: Math.round(totalKg * 100) / 100,
           totalNilai,
         });
-      } catch (err) {
-        console.warn("Gagal memuat ringkasan all-time:", err);
+        return;
       }
-      return;
-    }
 
-    if (periodMode === "tahun") {
-      const monthlyResults = await Promise.all(
-        Array.from({ length: 12 }, (_, idx) =>
-          getDashboard({
-            bulan: idx + 1,
-            tahun: filterYear,
-            mode_grafik: "bulan",
-          }).catch(() => null)
-        )
-      );
+      const dashboardRes = await getDashboard({
+        bulan: filterMonth + 1,
+        tahun: filterYear,
+        mode_grafik: "bulan",
+      }).catch(() => null);
 
-      let totalKg = 0;
-      let totalNilai = 0;
-      for (const res of monthlyResults) {
-        if (!res) continue;
-        const kg =
-          res?.ringkasan_sampah_terkumpul?.berat ??
-          (typeof res?.ringkasan_periode?.sampah_terkumpul === "object"
-            ? res.ringkasan_periode.sampah_terkumpul?.berat
-            : res?.ringkasan_periode?.sampah_terkumpul) ??
-          0;
-        const nilai =
-          res?.ringkasan_sampah_terkumpul?.nilai ??
-          res?.ringkasan_periode?.nilai_sampah ??
-          0;
-        totalKg += Number(kg) || 0;
-        totalNilai += Number(nilai) || 0;
-      }
+      const totalKg =
+        dashboardRes?.ringkasan_sampah_terkumpul?.berat ??
+        (typeof dashboardRes?.ringkasan_periode?.sampah_terkumpul === "object"
+          ? dashboardRes.ringkasan_periode.sampah_terkumpul?.berat
+          : dashboardRes?.ringkasan_periode?.sampah_terkumpul) ??
+        0;
+
+      const totalNilai =
+        dashboardRes?.ringkasan_sampah_terkumpul?.nilai ??
+        dashboardRes?.ringkasan_periode?.nilai_sampah ??
+        0;
 
       setStats({
-        totalKg: Math.round(totalKg * 100) / 100,
-        totalNilai,
+        totalKg: Number(totalKg) || 0,
+        totalNilai: Number(totalNilai) || 0,
       });
-      return;
+    } finally {
+      setLoadingStats(false);
     }
-
-    const dashboardRes = await getDashboard({
-      bulan: filterMonth + 1,
-      tahun: filterYear,
-      mode_grafik: "bulan",
-    }).catch(() => null);
-
-    const totalKg =
-      dashboardRes?.ringkasan_sampah_terkumpul?.berat ??
-      (typeof dashboardRes?.ringkasan_periode?.sampah_terkumpul === "object"
-        ? dashboardRes.ringkasan_periode.sampah_terkumpul?.berat
-        : dashboardRes?.ringkasan_periode?.sampah_terkumpul) ??
-      0;
-
-    const totalNilai =
-      dashboardRes?.ringkasan_sampah_terkumpul?.nilai ??
-      dashboardRes?.ringkasan_periode?.nilai_sampah ??
-      0;
-
-    setStats({
-      totalKg: Number(totalKg) || 0,
-      totalNilai: Number(totalNilai) || 0,
-    });
   }, [periodMode, filterMonth, filterYear]);
 
   const loadData = useCallback(async () => {
@@ -602,8 +608,12 @@ export default function KumpulSampahPage() {
                 </div>
               </div>
               <div className="mt-4">
-                <p className="text-3xl font-extrabold text-[#14201A] font-jakarta">
-                  {formatKg(stats.totalKg)}
+                <p
+                  className={`text-3xl font-extrabold font-jakarta ${
+                    loadingStats ? "text-[#8E9B93] animate-pulse" : "text-[#14201A]"
+                  }`}
+                >
+                  {loadingStats ? "Memuat..." : formatKg(stats.totalKg)}
                 </p>
                 <p className="text-xs text-[#5B6B61] mt-1">
                   {periodMode === "bulan"
@@ -626,8 +636,12 @@ export default function KumpulSampahPage() {
                 </div>
               </div>
               <div className="mt-4">
-                <p className="text-3xl font-extrabold text-[#14201A] font-jakarta">
-                  {formatRupiah(stats.totalNilai)}
+                <p
+                  className={`text-3xl font-extrabold font-jakarta ${
+                    loadingStats ? "text-[#8E9B93] animate-pulse" : "text-[#14201A]"
+                  }`}
+                >
+                  {loadingStats ? "Memuat..." : formatRupiah(stats.totalNilai)}
                 </p>
                 <p className="text-xs text-[#5B6B61] mt-1">
                   {periodMode === "bulan"

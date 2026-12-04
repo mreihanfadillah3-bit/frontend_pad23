@@ -96,7 +96,7 @@ function BadgeNow() {
 }
 
 /** Stat card di Ringkasan Periode */
-function StatCard({ icon: Icon, label, value, sub }) {
+function StatCard({ icon: Icon, label, value, sub, loading = false }) {
   return (
     <Card className="p-5 flex flex-col gap-3">
       <div className="flex items-center justify-between">
@@ -105,7 +105,13 @@ function StatCard({ icon: Icon, label, value, sub }) {
           <Icon size={18} strokeWidth={2} className="text-[#1F6B3F]" />
         </div>
       </div>
-      <p className="text-2xl font-extrabold text-[#14201A] font-jakarta">{value}</p>
+      <p
+        className={`text-2xl font-extrabold font-jakarta ${
+          loading ? "text-[#8E9B93] animate-pulse" : "text-[#14201A]"
+        }`}
+      >
+        {loading ? "Memuat..." : value}
+      </p>
       <p className="text-xs text-[#5B6B61]">{sub}</p>
     </Card>
   );
@@ -941,24 +947,28 @@ export default function DashboardPage() {
               label="Sampah Terkumpul"
               value={fmtKg(sampahTerkumpul)}
               sub={`Akumulasi ${periodLabel} · Berat sampah yang terkumpul`}
+              loading={loading}
             />
             <StatCard
               icon={LuRecycle}
               label="Sampah Terolah"
               value={fmtKg(sampahTerolah)}
               sub={`Akumulasi ${periodLabel} · Berat sampah yang telah diolah`}
+              loading={loading}
             />
             <StatCard
               icon={LuPackage}
               label="Hasil Olahan"
               value={fmtKg(hasilOlahan)}
               sub={`Akumulasi ${periodLabel} · Hasil olahan yang dihasilkan`}
+              loading={loading}
             />
             <StatCard
               icon={LuWallet}
               label="Nilai Sampah"
               value={fmtRp(nilaiSampah)}
               sub={`Akumulasi ${periodLabel} · Nilai sampah yang telah tercatat`}
+              loading={loading}
             />
           </div>
         </div>

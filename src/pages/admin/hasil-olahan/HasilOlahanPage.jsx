@@ -516,8 +516,12 @@ export default function HasilOlahanPage() {
                     </div>
                   </div>
                   <div className="mt-4">
-                    <p className="text-3xl font-extrabold text-[#14201A] font-jakarta">
-                      {formatKg(totalRingkasan.totalBerat)}
+                    <p
+                      className={`text-3xl font-extrabold font-jakarta ${
+                        loadingHasil ? "text-[#8E9B93] animate-pulse" : "text-[#14201A]"
+                      }`}
+                    >
+                      {loadingHasil ? "Memuat..." : formatKg(totalRingkasan.totalBerat)}
                     </p>
                     <p className="text-xs text-[#5B6B61] mt-1">
                       {periodMode === "bulan"
@@ -542,8 +546,12 @@ export default function HasilOlahanPage() {
                     </div>
                   </div>
                   <div className="mt-4">
-                    <p className="text-3xl font-extrabold text-[#14201A] font-jakarta">
-                      {formatRupiah(totalRingkasan.totalNilai)}
+                    <p
+                      className={`text-3xl font-extrabold font-jakarta ${
+                        loadingHasil ? "text-[#8E9B93] animate-pulse" : "text-[#14201A]"
+                      }`}
+                    >
+                      {loadingHasil ? "Memuat..." : formatRupiah(totalRingkasan.totalNilai)}
                     </p>
                     <p className="text-xs text-[#5B6B61] mt-1">
                       {periodMode === "bulan"
